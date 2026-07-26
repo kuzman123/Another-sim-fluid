@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "fluid",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["serve.py", "8181"],
+      "port": 8181
+    }
+  ]
+}

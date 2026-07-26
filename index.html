@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Volumetric Fluid Sandbox</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🌊</text></svg>">
+</head>
+<body>
+
+<canvas id="gl"></canvas>
+
+<div id="fatal">
+  <div>
+    <h2></h2>
+    <p></p>
+  </div>
+</div>
+
+<div id="intro">
+  <div class="k"><b>Drag</b> to paint dye and push the fluid</div>
+  <div class="k"><b>Right-drag</b> orbit &nbsp;·&nbsp; <b>Wheel</b> zoom &nbsp;·&nbsp; <b>Shift+Wheel</b> brush depth</div>
+  <div class="k"><b>1–8</b> presets &nbsp;·&nbsp; <b>H</b> hide UI &nbsp;·&nbsp; <b>Space</b> pause &nbsp;·&nbsp; <b>P</b> screenshot &nbsp;·&nbsp; <b>V</b> record</div>
+</div>
+
+<div id="toast"></div>
+<div id="hud"></div>
+
+<div id="presets"></div>
+
+<aside id="panel">
+  <header>
+    <div class="title">
+      <span class="dot"></span>
+      <div>
+        <h1>Volumetric Fluid</h1>
+        <small>GPU Navier–Stokes · single-scatter ray tracer</small>
+      </div>
+    </div>
+    <div class="qrow">
+      <label for="quality">Grid</label>
+      <select id="quality"></select>
+    </div>
+    <div class="btns">
+      <button id="btn-pause">Pause</button>
+      <button id="btn-clear">Clear</button>
+      <button id="btn-shot">Frame</button>
+      <button id="btn-rec">Record</button>
+      <button id="btn-alpha" title="Render a transparent RGBA PNG sequence (zipped, with an ffmpeg recipe)">Alpha seq</button>
+      <button id="btn-hide">Hide</button>
+    </div>
+  </header>
+  <div id="controls"></div>
+  <footer>
+    <span><kbd>H</kbd> UI</span><span><kbd>Space</kbd> pause</span><span><kbd>R</kbd> reset</span>
+    <span><kbd>C</kbd> clear</span><span><kbd>E</kbd> emitters</span><span><kbd>G</kbd> sphere</span>
+    <span><kbd>O</kbd> orbit</span><span><kbd>F</kbd> fullscreen</span>
+  </footer>
+</aside>
+
+<script src="js/glx.js"></script>
+<script src="js/shaders/common.js"></script>
+<script src="js/shaders/sim.js"></script>
+<script src="js/shaders/render.js"></script>
+<script src="js/shaders/post.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/emitters.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/export.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
