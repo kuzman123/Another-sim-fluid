@@ -22,7 +22,7 @@
     velocityDamping: 0.10,
     buoyancy: 3.2,
     weight: 0.35,
-    vorticity: 7.0,
+    vorticity: 6.0,
     cooling: 1.1,
     gravity: 0.0,
     ambientT: 0.0,
@@ -104,7 +104,7 @@
     'Ink Bloom': {
       hint: 'Dense pigment curling through still water over polished stone.',
       params: {
-        buoyancy: 0.5, weight: 0.5, vorticity: 7.5, dyeDissipation: 0.15,
+        buoyancy: 0.5, weight: 0.5, vorticity: 6.0, dyeDissipation: 0.15,
         velocityDamping: 0.13, cooling: 2.0, emission: 0.0, sigma: 32,
         multiScatter: 0.82, anisotropy: 0.35, ambient: 0.85, lightPower: 4.2,
         openTop: false, fadeTop: 0.0, timeScale: 0.9, pressureIterations: 40,
@@ -123,7 +123,7 @@
     'Inferno': {
       hint: 'Blackbody combustion — hot core, sooty crown, real light bleeding into smoke.',
       params: {
-        buoyancy: 8.5, weight: 0.9, vorticity: 11.0, dyeDissipation: 0.55,
+        buoyancy: 8.5, weight: 0.9, vorticity: 5.5, dyeDissipation: 0.55,
         velocityDamping: 0.06, cooling: 1.35, emission: 5.5, tempScale: 1.05,
         sigma: 34, multiScatter: 0.55, anisotropy: 0.30, ambient: 0.30,
         lightPower: 1.6, lightColor: [1.0, 0.82, 0.62], openTop: true, fadeTop: 4.5,
@@ -163,7 +163,7 @@
     'Vortex Rings': {
       hint: 'Pulsed puffs that roll themselves into perfect toroidal rings.',
       params: {
-        buoyancy: 0.5, weight: 0.10, vorticity: 13.0, dyeDissipation: 0.14,
+        buoyancy: 0.5, weight: 0.10, vorticity: 7.0, dyeDissipation: 0.14,
         velocityDamping: 0.03, cooling: 1.6, emission: 0.0, sigma: 46,
         multiScatter: 0.78, anisotropy: 0.48, ambient: 0.8, lightPower: 4.2,
         pressureIterations: 44, openTop: true, fadeTop: 3.0, timeScale: 1.0,
@@ -183,7 +183,7 @@
     'Aurora': {
       hint: 'Cold curtains of light drifting on a divergence-free noise field.',
       params: {
-        buoyancy: 2.4, weight: 0.02, vorticity: 5.0, dyeDissipation: 0.55,
+        buoyancy: 2.4, weight: 0.02, vorticity: 5.0, dyeDissipation: 0.40,
         velocityDamping: 0.10, cooling: 0.8, emission: 0.0, sigma: 20,
         multiScatter: 0.95, anisotropy: 0.62, ambient: 1.1, lightPower: 4.6,
         noiseForce: 3.4, noiseScale: 4.4, openTop: true, fadeTop: 3.5,
@@ -194,8 +194,8 @@
       },
       camera: { dist: 1.95, pitch: 0.06 },
       emitters: [
-        { kind: 'sheet', pos: [0.50, 0.12, 0.44], radius: 0.19, speed: 1.15, density: 0.10, hue: 0.36, hueSpin: 0.02, thin: 0.035 },
-        { kind: 'sheet', pos: [0.50, 0.10, 0.58], radius: 0.16, speed: 1.0, density: 0.085, hue: 0.78, hueSpin: 0.017, thin: 0.030 },
+        { kind: 'sheet', pos: [0.50, 0.12, 0.44], radius: 0.19, speed: 1.15, density: 0.20, hue: 0.36, hueSpin: 0.02, thin: 0.035 },
+        { kind: 'sheet', pos: [0.50, 0.10, 0.58], radius: 0.16, speed: 1.0, density: 0.17, hue: 0.78, hueSpin: 0.017, thin: 0.030 },
       ],
     },
 
@@ -221,7 +221,7 @@
     'Prism Jets': {
       hint: 'Three additive primaries colliding in the middle of the tank.',
       params: {
-        buoyancy: 1.0, weight: 0.10, vorticity: 9.5, dyeDissipation: 0.62,
+        buoyancy: 1.0, weight: 0.10, vorticity: 6.0, dyeDissipation: 0.62,
         velocityDamping: 0.07, cooling: 1.5, emission: 0.0, sigma: 36,
         multiScatter: 0.90, anisotropy: 0.45, ambient: 0.95, lightPower: 4.4,
         openTop: true, fadeTop: 4.0, timeScale: 1.05,
@@ -240,7 +240,7 @@
     'Supernova': {
       hint: 'Periodic detonations against a chrome sphere. Turn the lights off.',
       params: {
-        buoyancy: 1.2, weight: 0.05, vorticity: 10.0, dyeDissipation: 0.30,
+        buoyancy: 1.2, weight: 0.05, vorticity: 6.5, dyeDissipation: 0.30,
         velocityDamping: 0.05, cooling: 1.1, emission: 3.4, tempScale: 0.95,
         sigma: 30, multiScatter: 0.85, anisotropy: 0.5, ambient: 0.5,
         lightPower: 2.4, openTop: false, fadeTop: 0.0, timeScale: 1.0,

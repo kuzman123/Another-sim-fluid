@@ -114,7 +114,8 @@ Med marchVolume(vec3 ro, vec3 rd, float t0, float t1, float stepLen, float maxIt
     // legitimately sit and must not be faded away.
     vec3 e = min(u, 1.0 - u);
     float dens = d.a * smoothstep(0.0, 0.060, min(e.x, e.z))
-                     * smoothstep(0.0, 0.035, e.y);
+                     * smoothstep(0.0, 0.020, u.y)
+                     * smoothstep(0.0, 0.045, 1.0 - u.y);
     if (dens > 1e-4 || temp > 0.015){
       vec3 albedo = clamp(d.rgb / max(dens, 1e-4), 0.0, 1.0);
       float sigma = dens * uSigma;

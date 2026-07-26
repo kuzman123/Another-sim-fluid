@@ -28,11 +28,13 @@ float boundaryDecay(ivec3 c){
   if (uFadeTop > 0.0)
     d += uFadeTop * smoothstep(uGrid.y * 0.80, uGrid.y - 1.0, float(c.y));
   if (uFadeWall > 0.0){
-    // All six faces. Emitters sitting near a boundary still win easily, because
-    // they inject far faster than this band decays.
+    // Wide band on the sides and lid, but a narrow one on the floor: burners and
+    // jets legitimately sit on the floor and must not be starved of fuel.
     vec3 rel = (vec3(c) + 0.5) / uGrid;
     vec3 e = min(rel, 1.0 - rel);
-    d += uFadeWall * (1.0 - smoothstep(0.0, 0.13, min(e.x, min(e.y, e.z))));
+    float lateral = smoothstep(0.0, 0.13, min(e.x, e.z));
+    float vertical = smoothstep(0.0, 0.05, rel.y) * smoothstep(0.0, 0.13, 1.0 - rel.y);
+    d += uFadeWall * (1.0 - min(lateral, vertical));
   }
   return d;
 }
@@ -63,11 +65,13 @@ float boundaryDecay(ivec3 c){
   if (uFadeTop > 0.0)
     d += uFadeTop * smoothstep(uGrid.y * 0.80, uGrid.y - 1.0, float(c.y));
   if (uFadeWall > 0.0){
-    // All six faces. Emitters sitting near a boundary still win easily, because
-    // they inject far faster than this band decays.
+    // Wide band on the sides and lid, but a narrow one on the floor: burners and
+    // jets legitimately sit on the floor and must not be starved of fuel.
     vec3 rel = (vec3(c) + 0.5) / uGrid;
     vec3 e = min(rel, 1.0 - rel);
-    d += uFadeWall * (1.0 - smoothstep(0.0, 0.13, min(e.x, min(e.y, e.z))));
+    float lateral = smoothstep(0.0, 0.13, min(e.x, e.z));
+    float vertical = smoothstep(0.0, 0.05, rel.y) * smoothstep(0.0, 0.13, 1.0 - rel.y);
+    d += uFadeWall * (1.0 - min(lateral, vertical));
   }
   return d;
 }
@@ -232,12 +236,12 @@ void main(){
     float wT = fetchVol(uCurl, c + ivec3(0,1,0)).w, wB = fetchVol(uCurl, c - ivec3(0,1,0)).w;
     float wF = fetchVol(uCurl, c + ivec3(0,0,1)).w, wK = fetchVol(uCurl, c - ivec3(0,0,1)).w;
     vec3 g = 0.5 * vec3(wR - wL, wT - wB, wF - wK);
-    float gm = length(g);
-    // Normalising g gives a unit vector even where g is just round-off, which
-    // sprays grid-scale force through smooth fluid. Gate on the gradient being
-    // strong enough to actually mean something relative to the local vorticity.
-    float gate = smoothstep(0.02, 0.12, gm / max(w0.w, 1e-4));
-    acc += uVorticity * gate * cross(g / max(gm, 1e-6), w0.xyz);
+    // Textbook form: dividing by (|g| + eps) rather than max(|g|, eps) means a
+    // near-zero gradient yields a short vector instead of a full-length unit one,
+    // so smooth fluid is not sprayed with grid-scale force. The cross product
+    // then scales with the local vorticity, which damps it further where the
+    // flow is already calm.
+    acc += uVorticity * cross(g / (length(g) + 1e-4), w0.xyz);
   }
 
   if (uNoise > 0.0){
