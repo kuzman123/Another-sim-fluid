@@ -139,9 +139,11 @@ Three details that mattered more than expected:
   frame. It reached a mean of 60, and differencing neighbours of that magnitude in half
   precision destroyed the gradient. A damped warm start bounds the drift; 32-bit storage
   absorbs what is left.
-- **Vorticity confinement normalises a gradient.** Where the fluid is smooth that gradient is
-  round-off, and normalising it sprays unit-length force through still fluid. It is now gated
-  on the gradient being meaningful relative to the local vorticity.
+- **Vorticity confinement needs `g/(|g|+ε)`, not `g/max(|g|,ε)`.** Where the fluid is smooth
+  the curl gradient is round-off, and `max` still yields a full-length unit vector — spraying
+  grid-scale force through still fluid. I shipped that variant briefly and it tore the flame
+  presets apart. Dividing by `(|g|+ε)` self-damps instead, and the cross product with the
+  local vorticity damps it further where the flow is already calm.
 
 ### Rendering
 
