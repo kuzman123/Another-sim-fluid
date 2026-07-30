@@ -22,6 +22,7 @@ density field with single scattering, self-shadowing, and mirror reflections.
 | **H** | Hide UI · **Space** pause · **R** reset · **C** clear |
 | **E** | Toggle emitters · **G** chrome sphere · **O** auto-orbit |
 | **P** | Save a PNG · **V** record WebM · **A** transparent sequence · **F** fullscreen |
+| **VDB** | Export OpenVDB volumes (panel button) |
 
 Everything in the right-hand panel is live — nothing needs a restart except the grid size.
 
@@ -58,6 +59,33 @@ expect) and takes alpha as `max(coverage, brightness)` so bloom and flame glow s
 light over any background instead of being cut off at the smoke edge.
 
 ---
+
+## OpenVDB export
+
+`VDB` writes real `.vdb` volumes for Houdini, Blender, EmberGen, Octane, Redshift
+or Arnold — a single frame, or a zipped sequence (`frame_0000.vdb`, ...).
+
+Grids: `density` (float), `temperature` (float), `Cd` (vec3 dye albedo) and `vel`
+(vec3, world units/sec, for motion blur). Voxel size and up-axis are settable.
+
+The writer is implemented from scratch in [js/vdb.js](js/vdb.js) — sparse 5-4-3
+trees (root -> 32^3 -> 16^3 -> 8^3 leaves) with per-grid compression NONE, so
+there is no zlib/Blosc dependency. Two details cost real debugging time and are
+worth recording:
+
+- `io::writeCompressedValues` emits its leading metadata byte **even when the
+  grid declares no compression**. Omitting it shifts every value block by a byte.
+- `LeafNode::writeBuffers` **re-emits the leaf's value mask**, which already
+  appeared in the topology phase. Omitting that shifts each leaf by 64 bytes and
+  renders as blocky noise — the tell-tale symptom.
+
+Output is validated against a real OpenVDB implementation (Blender's) rather
+than by inspection: topology bounding boxes are checked against predicted voxel
+coordinates, iso-surfaces are meshed at known thresholds and compared to
+analytic predictions, and a simulated frame is rendered in Cycles.
+
+`temperature` is normalised (~0..1.5), not Kelvin — multiply by ~1500-2500
+before a blackbody input or you will see no fire.
 
 ## Running locally
 
@@ -166,6 +194,7 @@ js/
     post.js           temporal filter, bloom, tonemap
   sim.js              Fluid3D solver
   renderer.js         trace + post pipeline
+  vdb.js              OpenVDB writer (sparse 5-4-3 trees)
   camera.js  presets.js  emitters.js  ui.js  export.js  main.js
 serve.py  start.bat
 ```

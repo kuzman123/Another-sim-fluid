@@ -77,6 +77,16 @@
         { k: 'exportFps', label: 'Frames / second', min: 12, max: 60, step: 1 },
       ],
     },
+    {
+      group: 'OpenVDB export', items: [
+        { k: 'vdbSeconds', label: 'Duration (0 = 1 frame)', min: 0, max: 30, step: 0.5 },
+        { k: 'vdbFps', label: 'Frames / second', min: 12, max: 60, step: 1 },
+        { k: 'vdbVoxelSize', label: 'Voxel size', min: 0.002, max: 0.2, step: 0.002 },
+        { k: 'vdbTemperature', label: 'temperature grid', type: 'bool' },
+        { k: 'vdbColor', label: 'Cd colour grid', type: 'bool' },
+        { k: 'vdbVelocity', label: 'vel grid (motion blur)', type: 'bool' },
+      ],
+    },
   ];
 
   const clamp01 = (x) => Math.max(0, Math.min(1, x));

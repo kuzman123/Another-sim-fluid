@@ -383,6 +383,49 @@
 
   $('#btn-alpha').addEventListener('click', runExport);
 
+  async function runVDB() {
+    if (exporting) { cancelExport = true; return; }
+    const btn = $('#btn-vdb');
+    exporting = true;
+    cancelExport = false;
+    btn.textContent = '...';
+    document.body.classList.add('exporting');
+    const t0 = performance.now();
+    try {
+      const res = await FS.exportVDBSequence(FS.app, {
+        seconds: params.vdbSeconds,
+        fps: params.vdbFps,
+        onProgress: (done, total, bytes, streamed) => {
+          showToast(`Writing OpenVDB — ${done}/${total} frames · ` +
+                    `${(bytes / 1048576).toFixed(0)} MB${streamed ? ' streamed to disk' : ''}`);
+        },
+        shouldCancel: () => cancelExport,
+      });
+      if (res && res.cancelled) {
+        showToast('VDB export cancelled');
+      } else if (res && res.single) {
+        download(new Blob([res.single], { type: 'application/octet-stream' }), res.name);
+        showToast(`${res.name} — grids: ${res.gridNames.join(', ')} · ` +
+                  `${(res.bytes / 1048576).toFixed(1)} MB`);
+      } else if (res) {
+        if (res.blob) download(res.blob, res.name);
+        const secs = ((performance.now() - t0) / 1000).toFixed(1);
+        showToast(`${res.frames} VDB frames · grids: ${res.gridNames.join(', ')} · ` +
+                  `${(res.bytes / 1048576).toFixed(0)} MB in ${secs}s`);
+      }
+    } catch (err) {
+      showToast('VDB export failed: ' + err.message);
+      console.error(err);
+    }
+    exporting = false;
+    cancelExport = false;
+    btn.textContent = 'VDB';
+    document.body.classList.remove('exporting');
+    renderer.needsHistoryReset = true;
+  }
+
+  $('#btn-vdb').addEventListener('click', runVDB);
+
   /* ------------------------------------------------------------------ */
   /* Frame loop                                                          */
   /* ------------------------------------------------------------------ */

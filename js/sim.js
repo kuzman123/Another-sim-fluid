@@ -288,6 +288,58 @@
       this.buildAcceleration(params);
     }
 
+    /** Pull the volumes off the GPU and un-tile the atlas into dense 3D arrays. */
+    readGrids(params) {
+      const gl = this.gl, G = this.grid;
+      const { nx, ny, nz, w, h, tx } = G;
+      const n = nx * ny * nz;
+
+      const grab = (rt) => {
+        const px = new Float32Array(w * h * 4);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, rt.fb);
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, px);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return px;
+      };
+      const dyeA = grab(this.dye.read);
+      const velA = grab(this.velocity.read);
+
+      const density = new Float32Array(n);
+      const color = new Float32Array(n * 3);
+      const temperature = new Float32Array(n);
+      const velocity = new Float32Array(n * 3);
+      const active = new Uint8Array(n);
+
+      const dThr = 0.002, tThr = 0.01;
+      // cells/second -> world units/second, which is what DCC motion blur expects
+      const velScale = (params && params.vdbVoxelSize ? params.vdbVoxelSize : 0.02);
+      let count = 0;
+
+      for (let k = 0; k < nz; k++) {
+        const tX = k % tx, tY = (k / tx) | 0;
+        for (let j = 0; j < ny; j++) {
+          const rowA = ((tY * ny + j) * w + tX * nx) * 4;
+          const rowO = nx * (j + ny * k);
+          for (let i = 0; i < nx; i++) {
+            const a = rowA + i * 4, o = rowO + i;
+            const d = dyeA[a + 3];
+            const t = velA[a + 3];
+            density[o] = d;
+            temperature[o] = t;
+            const inv = d > 1e-4 ? 1 / d : 0;
+            color[o * 3] = dyeA[a] * inv;
+            color[o * 3 + 1] = dyeA[a + 1] * inv;
+            color[o * 3 + 2] = dyeA[a + 2] * inv;
+            velocity[o * 3] = velA[a] * velScale;
+            velocity[o * 3 + 1] = velA[a + 1] * velScale;
+            velocity[o * 3 + 2] = velA[a + 2] * velScale;
+            if (d > dThr || t > tThr) { active[o] = 1; count++; }
+          }
+        }
+      }
+      return { dims: [nx, ny, nz], density, color, temperature, velocity, active, count };
+    }
+
     buildAcceleration(params) {
       const gl = this.gl;
       let p = this.programs.OCC_REDUCE.use();

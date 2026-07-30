@@ -196,4 +196,96 @@ background rather than being cut off at the smoke edge.
     const blob = await zip.close();
     return { blob, bytes, streamed, frames: total, name: suggested };
   };
+
+  /* ---------------- OpenVDB export ---------------- */
+
+  /** Turn one simulation frame into a .vdb byte array. */
+  FS.buildVDB = function (sim, params) {
+    const g = sim.readGrids(params);
+    const dims = g.dims;
+    const grids = [
+      { name: 'density', comps: 1, dims, values: g.density, active: g.active,
+        background: 0, gridClass: 'fog volume' },
+    ];
+    if (params.vdbTemperature) {
+      grids.push({ name: 'temperature', comps: 1, dims, values: g.temperature,
+                   active: g.active, background: 0, gridClass: 'fog volume' });
+    }
+    if (params.vdbColor) {
+      grids.push({ name: 'Cd', comps: 3, dims, values: g.color, active: g.active,
+                   gridClass: 'unknown' });
+    }
+    if (params.vdbVelocity) {
+      grids.push({ name: 'vel', comps: 3, dims, values: g.velocity, active: g.active,
+                   gridClass: 'unknown' });
+    }
+    return {
+      bytes: FS.VDB.write(grids, {
+        voxelSize: params.vdbVoxelSize || 0.02,
+        upAxis: params.vdbUpAxis || 'y',
+      }),
+      activeVoxels: g.count,
+      gridNames: grids.map((x) => x.name),
+    };
+  };
+
+  const VDB_README = `OpenVDB export
+==============
+
+Grids: density (float), plus temperature (float), Cd (vec3 colour) and vel
+(vec3, world units per second - hook this up for motion blur) when enabled.
+
+Houdini  : File SOP -> point it at the .vdb, or frame_$F4.vdb for a sequence.
+Blender  : Add > Volume > Import OpenVDB (tick Sequence for a frame range).
+EmberGen : File > Import VDB.
+Octane / Redshift / Arnold / Cycles all read .vdb volumes directly.
+
+Written Y-up, the usual VDB convention. For a Z-up scene either re-export with
+the Z-up option or rotate 90 degrees about X on import.
+
+density is a fog volume, roughly 0..2 — push the shader's density up (8-20 in
+Blender's Principled Volume) to get the look you see in the sandbox.
+
+Cd is the dye albedo, so drive scatter/albedo with it rather than emission.
+
+temperature is normalised (roughly 0..1.5), NOT Kelvin. Blackbody shaders want
+Kelvin, so multiply it by ~1500-2500 before it reaches the blackbody input, or
+you will get no visible fire.
+`;
+
+  /** Export a VDB sequence, or a single .vdb when the range is one frame. */
+  FS.exportVDBSequence = async function (app, opts) {
+    const { sim, params } = app;
+    const fps = opts.fps || 30;
+    const total = Math.max(1, Math.round((opts.seconds || 1) * fps));
+    const dt = 1 / fps;
+
+    if (total === 1) {
+      const out = FS.buildVDB(sim, params);
+      return { single: out.bytes, frames: 1, bytes: out.bytes.length,
+               name: 'fluid-' + Date.now() + '.vdb', gridNames: out.gridNames };
+    }
+
+    const suggested = 'fluid-vdb-' + Date.now() + '.zip';
+    let sink = await diskSink(suggested);
+    if (sink === 'abort') return { cancelled: true };
+    const streamed = !!sink;
+    if (!sink) sink = memorySink();
+
+    const zip = new ZipWriter(sink);
+    let bytes = 0, gridNames = [];
+    for (let i = 0; i < total; i++) {
+      if (opts.shouldCancel && opts.shouldCancel()) { await zip.close(); return { cancelled: true }; }
+      app.stepOnly(dt * params.timeScale);
+      const out = FS.buildVDB(sim, params);
+      gridNames = out.gridNames;
+      bytes += out.bytes.length;
+      await zip.add('frame_' + String(i).padStart(4, '0') + '.vdb', out.bytes);
+      if (opts.onProgress) opts.onProgress(i + 1, total, bytes, streamed);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    await zip.add('README.txt', new TextEncoder().encode(VDB_README));
+    const blob = await zip.close();
+    return { blob, bytes, streamed, frames: total, name: suggested, gridNames };
+  };
 })();

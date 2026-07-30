@@ -81,6 +81,15 @@
     // --- transparent sequence export ---
     exportSeconds: 5,
     exportFps: 30,
+
+    // --- OpenVDB export ---
+    vdbSeconds: 0,        // 0 => single frame
+    vdbFps: 24,
+    vdbVoxelSize: 0.02,
+    vdbUpAxis: 'y',
+    vdbTemperature: true,
+    vdbColor: true,
+    vdbVelocity: false,
   };
 
   const hsv = (h, s, v) => {
